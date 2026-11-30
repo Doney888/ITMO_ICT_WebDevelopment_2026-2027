@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>3.1 — ORM - Веб-программирование — Борисук Евгений — K3340</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Веб-программирование — Борисук Евгений — K3340</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Главная</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">ЛР3</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../lab3/" class="dropdown-item">Обзор</a>
+</li>
+                                    
+<li>
+    <a href="../../lab3/models/" class="dropdown-item">Модель базы данных</a>
+</li>
+                                    
+<li>
+    <a href="../../lab3/setup/" class="dropdown-item">Установка</a>
+</li>
+                                    
+<li>
+    <a href="../../lab3/api/" class="dropdown-item">REST API</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Практики</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../" class="dropdown-item">Запуск</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">3.1 — ORM</a>
+</li>
+                                    
+<li>
+    <a href="../rest/" class="dropdown-item">3.2 — REST API</a>
+</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../rest/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#31-django-orm" class="nav-link">Практика 3.1 — Django ORM</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#1" class="nav-link">Задание 1. Создание объектов</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2" class="nav-link">Задание 2. Фильтрация</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3" class="nav-link">Задание 3. Агрегация и аннотация</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="31-django-orm">Практика 3.1 — Django ORM</h1>
+<p>Условие: <a href="https://docs.google.com/document/d/1jB8EYOWk-bbjB6sLr1s7dOmLYRC9Z5jIV6xIpnigdvY/edit">Практическое занятие №3.1</a>.
+Исходный код запросов находится в <code>project_first_app/exercises.py</code>.</p>
+<h2 id="1">Задание 1. Создание объектов</h2>
+<p>Команда воспроизводит создание данных и печатает все объекты и результаты:</p>
+<pre><code class="language-sh">.venv/bin/python manage.py run_orm_exercises
+</code></pre>
+<p>Созданы шесть автовладельцев, шесть удостоверений, шесть автомобилей и восемь
+периодов владения. У первого владельца три разных автомобиля за разные периоды,
+у остальных — по одному. Периоды владения одним автомобилем не пересекаются.
+Автомобили связываются через явную модель <code>Ownership</code> с заполненными датами.</p>
+<p>Пример конструкции вставки из реализованной функции:</p>
+<pre><code class="language-python">owner, created = User.objects.get_or_create(
+    username=&quot;owner_1&quot;,
+    defaults={
+        &quot;first_name&quot;: &quot;Олег&quot;,
+        &quot;last_name&quot;: &quot;Иванов&quot;,
+        &quot;birth_date&quot;: date(1981, 3, 10),
+        &quot;passport_number&quot;: &quot;4000000001&quot;,
+        &quot;address&quot;: &quot;Учебная улица, 1&quot;,
+        &quot;nationality&quot;: &quot;Россия&quot;,
+    },
+)
+car, _ = Car.objects.get_or_create(
+    plate_number=&quot;А101АА78&quot;,
+    defaults={&quot;brand&quot;: &quot;Toyota&quot;, &quot;model_name&quot;: &quot;Camry&quot;, &quot;color&quot;: &quot;Красный&quot;},
+)
+DriverLicense.objects.get_or_create(
+    number=&quot;7800000001&quot;,
+    defaults={&quot;owner&quot;: owner, &quot;category&quot;: &quot;B&quot;, &quot;issue_date&quot;: date(2008, 6, 1)},
+)
+Ownership.objects.get_or_create(
+    owner=owner,
+    car=car,
+    start_date=date(2012, 1, 1),
+    defaults={&quot;end_date&quot;: date(2024, 1, 1)},
+)
+</code></pre>
+<p>Полный цикл в функции <code>seed_owners()</code> создаёт остальные записи. При первом
+создании пароль пользователя делается непригодным для входа. Повторный запуск
+на неизменённой учебной базе не дублирует данные.</p>
+<p><a href="../orm-results.json">Полный реальный вывод объектов и запросов на чистой PostgreSQL</a>.
+Числовые ID зависят от последовательностей конкретной базы.</p>
+<h2 id="2">Задание 2. Фильтрация</h2>
+<pre><code class="language-python">from project_first_app.models import Car, DriverLicense, Ownership, User
+
+# Автомобили Toyota.
+Car.objects.filter(brand=&quot;Toyota&quot;)
+
+# Водители с именем Олег.
+User.objects.filter(first_name=&quot;Олег&quot;)
+
+# Выбранный владелец и его удостоверение по ID; результат — объект модели.
+owner = User.objects.filter(username__startswith=&quot;owner_&quot;).order_by(&quot;pk&quot;).first()
+license_for_owner = DriverLicense.objects.filter(owner_id=owner.pk).order_by(&quot;pk&quot;).first()
+
+# Владельцы красных автомобилей без дублей.
+User.objects.filter(cars__color=&quot;Красный&quot;).distinct()
+
+# Владение началось в 2010 году.
+User.objects.filter(ownership__start_date__year=2010).distinct()
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Запрос</th>
+<th>Результат на учебных данных</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Toyota</td>
+<td>Camry, Corolla</td>
+</tr>
+<tr>
+<td>Имя Олег</td>
+<td><code>owner_1</code>, <code>owner_3</code></td>
+</tr>
+<tr>
+<td>Удостоверение выбранного <code>owner_1</code></td>
+<td>Объект <code>DriverLicense</code>, номер <code>7800000001</code></td>
+</tr>
+<tr>
+<td>Красные автомобили</td>
+<td><code>owner_1</code>, <code>owner_3</code></td>
+</tr>
+<tr>
+<td>Начало владения в 2010 году</td>
+<td><code>owner_1</code></td>
+</tr>
+</tbody>
+</table>
+<p>В выражениях <code>ownership</code> и <code>driverlicense</code> используется штатное обратное имя
+запроса ForeignKey Django. Менеджеры экземпляра имеют имена <code>ownership_set</code>
+и <code>driverlicense_set</code>. Обратное отношение автомобилей задано явно как <code>cars</code>.</p>
+<h2 id="3">Задание 3. Агрегация и аннотация</h2>
+<pre><code class="language-python">from django.db.models import Count, Max, Min
+
+# Самая ранняя дата выдачи удостоверения.
+DriverLicense.objects.aggregate(oldest=Min(&quot;issue_date&quot;))
+
+# Последние даты начала и окончания владения выбранной моделью.
+Ownership.objects.filter(car__model_name=&quot;Camry&quot;).aggregate(
+    latest_start=Max(&quot;start_date&quot;), latest_end=Max(&quot;end_date&quot;)
+)
+
+# Количество различных автомобилей каждого водителя.
+User.objects.filter(username__startswith=&quot;owner_&quot;).annotate(
+    car_count=Count(&quot;cars&quot;, distinct=True)
+).order_by(&quot;username&quot;)
+
+# Количество автомобилей по маркам.
+Car.objects.values(&quot;brand&quot;).annotate(car_count=Count(&quot;id&quot;)).order_by(&quot;brand&quot;)
+
+# Владельцы по первой дате выдачи удостоверения, без повторов.
+User.objects.filter(driverlicense__isnull=False).annotate(
+    first_license=Min(&quot;driverlicense__issue_date&quot;)
+).order_by(&quot;first_license&quot;, &quot;pk&quot;).distinct()
+</code></pre>
+<p>Результаты: самое старое удостоверение выдано <strong>01.06.2008</strong>. Для Camry
+последнее начало владения — <strong>01.01.2012</strong>, окончание — <strong>01.01.2024</strong>.
+<code>Max</code> не учитывает NULL: продолжающееся владение не превращается в дату окончания.
+Количество машин владельцев: <strong>3, 1, 1, 1, 1, 1</strong>. Toyota — две машины;
+Audi, BMW, Ford и Lada — по одной. Порядок выдачи удостоверений:
+<code>owner_1</code> … <code>owner_6</code>, годы 2008 … 2013.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
