@@ -66,6 +66,46 @@ class ChatServerTests(unittest.TestCase):
             send_line(client, "   ")
             self.assertEqual(receive_line(client), "Некорректное имя.")
 
+    def test_maximum_text_with_unicode_name_is_delivered(self):
+        """Имя отправителя не сокращает допустимый размер текста."""
+        first = self.connect_client("Я" * 40)
+        second = self.connect_client("Борис")
+        with first, second:
+            receive_line(first)
+            text = "я" * 2048
+            send_line(first, text)
+            self.assertEqual(receive_line(second), f"{'Я' * 40}: {text}")
+            send_line(first, "Продолжение")
+            self.assertEqual(receive_line(second), f"{'Я' * 40}: Продолжение")
+
+    def test_oversized_text_does_not_disconnect_client(self):
+        """Превышение лимита текста сообщает ошибку и сохраняет сессию."""
+        first = self.connect_client("Аня")
+        second = self.connect_client("Борис")
+        with first, second:
+            receive_line(first)
+            send_line(first, "x" * 4097)
+            self.assertIn("4096", receive_line(first))
+            send_line(first, "Снова")
+            self.assertEqual(receive_line(second), "Аня: Снова")
+
+    def test_three_clients_receive_broadcast_and_quit_notification(self):
+        """Рассылка достигает двух адресатов, а выход удаляет участника."""
+        first = self.connect_client("Аня")
+        second = self.connect_client("Борис")
+        third = self.connect_client("Вера")
+        with first, second, third:
+            receive_line(first)
+            receive_line(first)
+            receive_line(second)
+            send_line(first, "Всем привет")
+            self.assertEqual(receive_line(second), "Аня: Всем привет")
+            self.assertEqual(receive_line(third), "Аня: Всем привет")
+            send_line(third, "/quit")
+            self.assertIn("Вера покинул", receive_line(first))
+            self.assertIn("Вера покинул", receive_line(second))
+            self.assertNotIn("Вера", self.server._clients.values())
+
 
 if __name__ == "__main__":
     unittest.main()

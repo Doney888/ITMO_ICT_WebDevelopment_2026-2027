@@ -22,7 +22,7 @@ ROWS_PLACEHOLDER = "{{grades_rows}}"
 class GradeBook:
     """Хранилище дисциплин и оценок на время работы HTTP-сервера."""
 
-    grades: list[tuple[str, str]] = field(default_factory=list)
+    grades: dict[str, list[str]] = field(default_factory=dict)
 
     def add(self, subject: str, grade: str) -> None:
         """Проверить и сохранить дисциплину с оценкой."""
@@ -30,7 +30,7 @@ class GradeBook:
         normalized_grade = grade.strip()
         if not normalized_subject or not normalized_grade:
             raise ValueError("Дисциплина и оценка не должны быть пустыми")
-        self.grades.append((normalized_subject, normalized_grade))
+        self.grades.setdefault(normalized_subject, []).append(normalized_grade)
 
 
 def build_http_response(
@@ -63,20 +63,22 @@ def receive_http_request(connection: socket.socket) -> bytes:
             raise ValueError("HTTP-запрос слишком большой")
 
     if b"\r\n\r\n" not in request:
-        return bytes(request)
+        raise ValueError("Неполные HTTP-заголовки")
 
     raw_headers, body = bytes(request).split(b"\r\n\r\n", 1)
     content_length = _extract_content_length(raw_headers)
+    if not 0 <= content_length <= MAX_REQUEST_BYTES - len(raw_headers) - 4:
+        raise ValueError("Недопустимая длина HTTP-тела")
 
     while len(body) < content_length:
         chunk = connection.recv(min(REQUEST_BUFFER_BYTES, content_length - len(body)))
         if not chunk:
-            break
+            raise ValueError("Неполное HTTP-тело")
         body += chunk
         if len(raw_headers) + len(body) > MAX_REQUEST_BYTES:
             raise ValueError("HTTP-запрос слишком большой")
 
-    return raw_headers + b"\r\n\r\n" + body
+    return raw_headers + b"\r\n\r\n" + body[:content_length]
 
 
 def _extract_content_length(raw_headers: bytes) -> int:
@@ -112,9 +114,9 @@ def render_grades_page(
     rows = "\n".join(
         "<tr>"
         f"<td>{html.escape(subject)}</td>"
-        f"<td>{html.escape(grade)}</td>"
+        f"<td>{html.escape(', '.join(grades))}</td>"
         "</tr>"
-        for subject, grade in grade_book.grades
+        for subject, grades in grade_book.grades.items()
     )
     return template.replace(ROWS_PLACEHOLDER, rows)
 
@@ -180,8 +182,18 @@ def serve(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> None:
                     request = receive_http_request(connection)
                     response = handle_http_request(request, grade_book)
                     connection.sendall(response)
-                except (OSError, ValueError):
-                    # Ошибка относится только к текущему клиентскому соединению.
+                except ValueError:
+                    try:
+                        connection.sendall(
+                            build_http_response(
+                                "<h1>400 Bad Request</h1>", "400 Bad Request"
+                            )
+                        )
+                    except OSError:
+                        # Клиент мог закрыть соединение до отправки ошибки.
+                        pass
+                except OSError:
+                    # Разрыв соединения не останавливает сервер.
                     continue
 
 

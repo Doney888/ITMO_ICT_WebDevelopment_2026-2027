@@ -13,6 +13,7 @@ from .protocol import receive_line, send_line
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
 MAX_NAME_LENGTH = 40
+MAX_CHAT_TEXT_BYTES = 4096
 ACCEPT_TIMEOUT_SECONDS = 0.2
 
 
@@ -111,11 +112,7 @@ class ChatServer:
     ) -> None:
         """Отправить сообщение всем подключённым клиентам, кроме указанного."""
         with self._lock:
-            recipients = [
-                client
-                for client in self._clients
-                if client is not exclude
-            ]
+            recipients = [client for client in self._clients if client is not exclude]
 
         for client in recipients:
             try:
@@ -172,6 +169,9 @@ class ChatServer:
             while (message := receive_line(connection)) is not None:
                 if message == "/quit":
                     break
+                if len(message.encode("utf-8")) > MAX_CHAT_TEXT_BYTES:
+                    send_line(connection, "Сообщение превышает 4096 байт текста.")
+                    continue
                 if message:
                     self._broadcast(f"{name}: {message}", exclude=connection)
         except (OSError, UnicodeDecodeError, ValueError):

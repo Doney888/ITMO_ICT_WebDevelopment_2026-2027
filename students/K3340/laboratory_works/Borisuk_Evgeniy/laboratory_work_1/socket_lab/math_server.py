@@ -1,8 +1,9 @@
-"""TCP-сервер площади треугольника для варианта №2 задания №2."""
+"""TCP-сервер квадратного уравнения для варианта №2 задания №2."""
 
 from __future__ import annotations
 
 import argparse
+import math
 import socket
 
 from .protocol import receive_line, send_line
@@ -12,26 +13,53 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8002
 
 
-def calculate_triangle_area(base: float, height: float) -> float:
-    """Вычислить площадь треугольника по положительным основанию и высоте."""
-    if base <= 0 or height <= 0:
-        raise ValueError("Основание и высота должны быть положительными")
-    return base * height / 2
+def solve_quadratic(a: float, b: float, c: float) -> tuple[float, ...]:
+    """Найти действительные корни квадратного уравнения с конечными коэффициентами."""
+    if not all(math.isfinite(value) for value in (a, b, c)):
+        raise ValueError("Коэффициенты должны быть конечными числами")
+    if a == 0:
+        raise ValueError("Коэффициент a не должен быть равен нулю")
+
+    # Степень двойки меняет масштаб без лишнего округления двоичных float.
+    exponent = math.frexp(max(abs(a), abs(b), abs(c)))[1]
+    a, b, c = (math.ldexp(value, -exponent) for value in (a, b, c))
+    if a == 0:
+        raise ValueError("Разница порядков коэффициентов слишком велика для float")
+
+    discriminant = b * b - 4 * a * c
+    if not math.isfinite(discriminant):
+        raise ValueError("Дискриминант выходит за диапазон float")
+    if discriminant < 0:
+        return ()
+    if discriminant == 0:
+        roots = (-b / (2 * a),)
+    else:
+        # Эта форма уменьшает потерю точности при вычитании близких чисел.
+        numerator = -0.5 * (b + math.copysign(math.sqrt(discriminant), b))
+        roots = tuple(sorted((numerator / a, c / numerator)))
+
+    if not all(math.isfinite(root) for root in roots):
+        raise ValueError("Корни выходят за диапазон float")
+    return roots
 
 
 def process_request(request: str) -> str:
-    """Преобразовать строку ``основание высота`` в строку с результатом."""
+    """Преобразовать строку ``a b c`` в ответ о действительных корнях."""
     parts = request.split()
-    if len(parts) != 2:
-        return "ERROR: введите основание и высоту через пробел"
+    if len(parts) != 3:
+        return "ERROR: введите три коэффициента a b c через пробел"
 
     try:
-        base, height = map(float, parts)
-        area = calculate_triangle_area(base, height)
+        a, b, c = map(float, parts)
+        roots = solve_quadratic(a, b, c)
     except ValueError as error:
         return f"ERROR: {error}"
 
-    return f"Площадь треугольника: {area:g}"
+    if not roots:
+        return "Действительных корней нет"
+    if len(roots) == 1:
+        return f"Корень: x = {roots[0]:g}"
+    return f"Корни: x1 = {roots[0]:g}; x2 = {roots[1]:g}"
 
 
 def handle_client(connection: socket.socket) -> None:
@@ -42,7 +70,7 @@ def handle_client(connection: socket.socket) -> None:
 
 
 def serve(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> None:
-    """Принимать TCP-подключения и вычислять площадь для каждого клиента."""
+    """Принимать TCP-подключения и вычислять корни для каждого клиента."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
         server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         server.bind((host, port))
@@ -62,7 +90,7 @@ def serve(host: str = DEFAULT_HOST, port: int = DEFAULT_PORT) -> None:
 def main() -> None:
     """Прочитать адрес из аргументов и запустить TCP-сервер."""
     parser = argparse.ArgumentParser(
-        description="TCP-сервер площади треугольника, вариант №2"
+        description="TCP-сервер квадратного уравнения, вариант №2"
     )
     parser.add_argument("--host", default=DEFAULT_HOST)
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)

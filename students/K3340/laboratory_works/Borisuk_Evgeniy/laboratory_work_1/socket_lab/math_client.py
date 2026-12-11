@@ -1,4 +1,4 @@
-"""TCP-клиент площади треугольника для варианта №2 задания №2."""
+"""TCP-клиент квадратного уравнения для варианта №2 задания №2."""
 
 from __future__ import annotations
 
@@ -9,15 +9,16 @@ from .math_server import DEFAULT_HOST, DEFAULT_PORT
 from .protocol import receive_line, send_line
 
 
-def request_triangle_area(
+def request_quadratic_roots(
     host: str,
     port: int,
-    base: float,
-    height: float,
+    a: float,
+    b: float,
+    c: float,
 ) -> str:
-    """Передать основание и высоту TCP-серверу и вернуть его ответ."""
+    """Передать коэффициенты TCP-серверу и вернуть его ответ."""
     with socket.create_connection((host, port)) as connection:
-        send_line(connection, f"{base} {height}")
+        send_line(connection, f"{a} {b} {c}")
         response = receive_line(connection)
 
     if response is None:
@@ -26,20 +27,21 @@ def request_triangle_area(
 
 
 def main() -> None:
-    """Запросить параметры треугольника и вывести результат сервера."""
+    """Запросить коэффициенты уравнения и вывести результат сервера."""
     parser = argparse.ArgumentParser(
-        description="TCP-клиент площади треугольника, вариант №2"
+        description="TCP-клиент квадратного уравнения, вариант №2"
     )
     parser.add_argument("--host", default=DEFAULT_HOST)
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     args = parser.parse_args()
 
     try:
-        base = float(input("Введите основание треугольника: "))
-        height = float(input("Введите высоту треугольника: "))
-        response = request_triangle_area(args.host, args.port, base, height)
+        a = float(input("Введите коэффициент a: "))
+        b = float(input("Введите коэффициент b: "))
+        c = float(input("Введите коэффициент c: "))
+        response = request_quadratic_roots(args.host, args.port, a, b, c)
     except ValueError:
-        parser.exit(status=1, message="Основание и высота должны быть числами.\n")
+        parser.exit(status=1, message="Коэффициенты должны быть числами.\n")
     except OSError as error:
         parser.exit(status=1, message=f"Ошибка TCP-соединения: {error}\n")
 

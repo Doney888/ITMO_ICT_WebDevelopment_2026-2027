@@ -6,7 +6,7 @@ import socket
 
 
 ENCODING = "utf-8"
-MAX_MESSAGE_BYTES = 4096
+MAX_MESSAGE_BYTES = 8192
 
 
 def send_line(connection: socket.socket, text: str) -> None:
