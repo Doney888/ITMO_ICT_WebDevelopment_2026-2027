@@ -8,7 +8,7 @@
         
         
         <link rel="shortcut icon" href="../../img/favicon.ico">
-        <title>REST API - Веб-программирование — Борисук Евгений — K3340</title>
+        <title>REST API - Веб-программирование — Борисюк Евгений — K3340</title>
         <link href="../../css/bootstrap.min.css" rel="stylesheet">
         <link href="../../css/fontawesome.min.css" rel="stylesheet">
         <link href="../../css/brands.min.css" rel="stylesheet">
@@ -24,7 +24,7 @@
     <body>
         <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
             <div class="container">
-                <a class="navbar-brand" href="../..">Веб-программирование — Борисук Евгений — K3340</a>
+                <a class="navbar-brand" href="../..">Веб-программирование — Борисюк Евгений — K3340</a>
                 <!-- Expander button -->
                 <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -142,6 +142,10 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#curl" class="nav-link">Проверка через curl</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#_8" class="nav-link">Интерактивная документация</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -601,7 +605,27 @@ curl 'http://127.0.0.1:8000/api/reports/days/?date_from=2030-01-07&amp;date_to=2
   -H 'Authorization: Token &lt;токен_администратора&gt;'
 curl 'http://127.0.0.1:8000/api/reports/clients/?date_from=2030-01-07&amp;date_to=2030-01-08' \
   -H 'Authorization: Token &lt;токен_администратора&gt;'
-</code></pre></div>
+</code></pre>
+<h2 id="_8">Интерактивная документация</h2>
+<p>После запуска сервера откройте <a href="http://127.0.0.1:8000/api/docs/">Swagger UI</a>.
+Схема OpenAPI доступна по <code>/api/schema/</code>; локальная проверка:</p>
+<pre><code class="language-bash">python manage.py spectacular --file /tmp/club-openapi.yaml --validate --fail-on-warn
+</code></pre>
+<ol>
+<li>Выполните POST <code>/auth/users/</code> с собственными username, email и password.</li>
+<li>Выполните POST <code>/auth/token/login/</code> с username и password.</li>
+<li>Скопируйте <code>auth_token</code>, нажмите <strong>Authorize</strong>, введите <code>Token &lt;auth_token&gt;</code>.</li>
+<li>Выберите стол через GET <code>/api/tables/</code>, дату через GET availability.</li>
+<li>В POST <code>/api/bookings/</code> замените пример на будущий доступный интервал
+   в пределах расписания. Отправьте JSON с table, starts_at, ends_at.</li>
+<li>Для отчётов нужен токен администратора; date_from и date_to обязательны
+   и включают обе даты. Клиенту отчёты вернут 403.</li>
+</ol>
+<p>Swagger использует локальные ресурсы drf-spectacular-sidecar. Внешний
+валидатор выключен (<code>validatorUrl: null</code>); схема и токены не отправляются
+стороннему сервису. На GitHub Pages размещён статический отчёт, запросы
+выполняются только к запущенному Django-серверу. Для локальных ресурсов
+runserver используется с DJANGO_DEBUG=true из инструкции установки.</p></div>
             </div>
         </div>
 

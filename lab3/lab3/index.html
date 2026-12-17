@@ -8,7 +8,7 @@
         
         
         <link rel="shortcut icon" href="../img/favicon.ico">
-        <title>Обзор - Веб-программирование — Борисук Евгений — K3340</title>
+        <title>Обзор - Веб-программирование — Борисюк Евгений — K3340</title>
         <link href="../css/bootstrap.min.css" rel="stylesheet">
         <link href="../css/fontawesome.min.css" rel="stylesheet">
         <link href="../css/brands.min.css" rel="stylesheet">
@@ -24,7 +24,7 @@
     <body>
         <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
             <div class="container">
-                <a class="navbar-brand" href="..">Веб-программирование — Борисук Евгений — K3340</a>
+                <a class="navbar-brand" href="..">Веб-программирование — Борисюк Евгений — K3340</a>
                 <!-- Expander button -->
                 <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -113,6 +113,10 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#_1" class="nav-link">Бильярдный клуб</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#django-4" class="nav-link">Версия Django и клиент ЛР4</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
               </ul>
             </li>
         </ul>
@@ -121,7 +125,7 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="_1">Бильярдный клуб</h1>
-<p>Лабораторная работа №3. Борисук Евгений, группа K3340.</p>
+<p>Лабораторная работа №3. Борисюк Евгений, группа K3340.</p>
 <p>Реализован сервер бронирования столов на Django REST Framework и PostgreSQL.
 Гость просматривает каталог и свободное время. Клиент регистрируется, входит
 по токену, создаёт и отменяет собственные брони. Администратор управляет
@@ -136,7 +140,24 @@
 <li><a href="api/">Методы API, параметры, ответы и примеры запросов</a>.</li>
 </ul>
 <p>Источники: <a href="https://github.com/rendex85/ITMO_ICT_WebDevelopment_Docs/blob/main/docs/lab3/assignment.md">задание ЛР3</a>,
-<a href="https://github.com/rendex85/ITMO_ICT_WebDevelopment_Docs/blob/main/docs/submission/mkdocs-deploy.md">требования к отчёту</a>.</p></div>
+<a href="https://github.com/rendex85/ITMO_ICT_WebDevelopment_Docs/blob/main/docs/submission/mkdocs-deploy.md">требования к отчёту</a>.</p>
+<h2 id="django-4">Версия Django и клиент ЛР4</h2>
+<p>В исходном условии указан Django 3. Здесь оставлен Django 5.2 LTS:
+он поддерживает используемый Python 3.14 (начиная с 5.2.8) и получает
+обновления безопасности. Это осознанное отклонение от перечня ПО,
+а не подтверждение согласования версии преподавателем. Модель ORM, DRF,
+Djoser и PostgreSQL сохраняют требуемую архитектуру. Основание:
+<a href="https://docs.djangoproject.com/en/5.2/releases/5.2/">совместимость Django 5.2</a>.</p>
+<p>Интерфейс Vue для ЛР4 пока проектируется: запустить клиент и проверить
+сквозные сценарии ещё невозможно. Совместимость проверена только по
+HTTP/JSON-контракту серверной части, а не запуском готового Vue-приложения.
+Контракт для клиента: регистрация <code>/auth/users/</code>, вход <code>/auth/token/login/</code>, профиль
+<code>/auth/users/me/</code>, изменение пароля <code>/auth/users/set_password/</code>. В запросах
+передаётся <code>Authorization: Token &lt;auth_token&gt;</code>, а не Bearer. Бронирования
+принимают ISO 8601 с часовым поясом; списки используют <code>results</code> и <code>next</code>.
+Пути и тела запросов сохранены. Для отдельного origin Vue в ЛР4 понадобится
+настроить CORS с конкретным origin согласно практике 4.3; в этой работе
+доступ со всех origin не включён. Для Swagger на origin API CORS не нужен.</p></div>
             </div>
         </div>
 
