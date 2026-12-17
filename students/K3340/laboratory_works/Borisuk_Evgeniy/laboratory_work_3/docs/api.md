@@ -230,3 +230,27 @@ curl 'http://127.0.0.1:8000/api/reports/days/?date_from=2030-01-07&date_to=2030-
 curl 'http://127.0.0.1:8000/api/reports/clients/?date_from=2030-01-07&date_to=2030-01-08' \
   -H 'Authorization: Token <токен_администратора>'
 ```
+
+## Интерактивная документация
+
+После запуска сервера откройте [Swagger UI](http://127.0.0.1:8000/api/docs/).
+Схема OpenAPI доступна по `/api/schema/`; локальная проверка:
+
+```bash
+python manage.py spectacular --file /tmp/club-openapi.yaml --validate --fail-on-warn
+```
+
+1. Выполните POST `/auth/users/` с собственными username, email и password.
+2. Выполните POST `/auth/token/login/` с username и password.
+3. Скопируйте `auth_token`, нажмите **Authorize**, введите `Token <auth_token>`.
+4. Выберите стол через GET `/api/tables/`, дату через GET availability.
+5. В POST `/api/bookings/` замените пример на будущий доступный интервал
+   в пределах расписания. Отправьте JSON с table, starts_at, ends_at.
+6. Для отчётов нужен токен администратора; date_from и date_to обязательны
+   и включают обе даты. Клиенту отчёты вернут 403.
+
+Swagger использует локальные ресурсы drf-spectacular-sidecar. Внешний
+валидатор выключен (`validatorUrl: null`); схема и токены не отправляются
+стороннему сервису. На GitHub Pages размещён статический отчёт, запросы
+выполняются только к запущенному Django-серверу. Для локальных ресурсов
+runserver используется с DJANGO_DEBUG=true из инструкции установки.

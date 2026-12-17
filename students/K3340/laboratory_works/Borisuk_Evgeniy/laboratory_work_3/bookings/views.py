@@ -14,6 +14,8 @@ class BookingViewSet(viewsets.ModelViewSet):
     serializer_class = BookingSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Booking.objects.none()
         queryset = Booking.objects.select_related("table", "tariff", "user")
         return queryset if self.request.user.is_staff else queryset.filter(user=self.request.user)
 

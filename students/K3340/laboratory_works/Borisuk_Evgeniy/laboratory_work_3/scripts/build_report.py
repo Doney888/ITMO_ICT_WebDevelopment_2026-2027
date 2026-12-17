@@ -22,7 +22,7 @@ def main() -> None:
     shutil.copytree(practice / "docs", docs / "practices")
     (docs / "index.md").write_text(
         "# Веб-программирование — лабораторная работа №3\n\n"
-        "Борисук Евгений, группа K3340.\n\n"
+        "Борисюк Евгений, группа K3340.\n\n"
         "- [Бильярдный клуб: отчёт и модель](lab3/index.md).\n"
         "- [REST API](lab3/api.md).\n"
         "- [Практики 3.1–3.2](practices/index.md).\n"
