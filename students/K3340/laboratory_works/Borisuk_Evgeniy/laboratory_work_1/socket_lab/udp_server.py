@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import socket
 
-
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8001
 BUFFER_SIZE = 1024

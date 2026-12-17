@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import socket
 
-
 ENCODING = "utf-8"
 MAX_MESSAGE_BYTES = 8192
 

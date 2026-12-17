@@ -6,9 +6,9 @@ from unittest.mock import Mock
 from urllib.parse import urlencode
 
 from socket_lab.http_server import (
-    GradeBook,
     INDEX_PATH,
     MAX_REQUEST_BYTES,
+    GradeBook,
     build_http_response,
     handle_http_request,
     receive_http_request,

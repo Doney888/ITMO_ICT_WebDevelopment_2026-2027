@@ -12,7 +12,6 @@ from .udp_server import (
     DEFAULT_PORT,
 )
 
-
 DEFAULT_TIMEOUT_SECONDS = 3.0
 
 

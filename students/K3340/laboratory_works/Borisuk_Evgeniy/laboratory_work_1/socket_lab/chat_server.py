@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 
 from .protocol import receive_line, send_line
 
-
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
 MAX_NAME_LENGTH = 40

@@ -21,17 +21,15 @@ class ProtocolTests(unittest.TestCase):
         """Сообщение длиннее лимита отклоняется до отправки."""
         sender, receiver = socket.socketpair()
 
-        with sender, receiver:
-            with self.assertRaises(ValueError):
-                send_line(sender, "a" * (MAX_MESSAGE_BYTES + 1))
+        with sender, receiver, self.assertRaises(ValueError):
+            send_line(sender, "a" * (MAX_MESSAGE_BYTES + 1))
 
     def test_multiline_message_is_rejected(self):
         """Одно сообщение не может нарушить границы строчного протокола."""
         sender, receiver = socket.socketpair()
 
-        with sender, receiver:
-            with self.assertRaises(ValueError):
-                send_line(sender, "первая\nвторая")
+        with sender, receiver, self.assertRaises(ValueError):
+            send_line(sender, "первая\nвторая")
 
 
 if __name__ == "__main__":

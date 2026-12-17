@@ -58,9 +58,13 @@ class QuadraticEquationTests(unittest.TestCase):
         """NaN и бесконечности не используются в вычислениях."""
         for value in (math.nan, math.inf, -math.inf):
             for coefficients in ((value, 1, 1), (1, value, 1), (1, 1, value)):
-                with self.subTest(coefficients=coefficients):
-                    with self.assertRaises(ValueError):
-                        solve_quadratic(*coefficients)
+                with (
+                    self.subTest(coefficients=coefficients),
+                    self.assertRaises(
+                        ValueError,
+                    ),
+                ):
+                    solve_quadratic(*coefficients)
 
     def test_overflow_is_reported_as_error(self):
         """Переполнение дискриминанта или корней не выдаётся как решение."""

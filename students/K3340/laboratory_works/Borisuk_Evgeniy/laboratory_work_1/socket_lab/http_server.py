@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import parse_qs
 
-
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8080
 REQUEST_BUFFER_BYTES = 4096
