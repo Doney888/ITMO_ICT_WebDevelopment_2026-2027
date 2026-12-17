@@ -1,15 +1,84 @@
 """Проверки варианта №5 на PostgreSQL."""
 
 from datetime import date
+from io import StringIO
 from secrets import token_urlsafe
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.test import Client, TestCase
 from django.urls import reverse
 
 from .models import Conference, Registration, Review, Topic
+
+
+class SeedDemoTests(TestCase):
+    """Проверяет тематики нового и прежнего демонабора."""
+
+    def seed(self) -> None:
+        call_command("seed_demo", stdout=StringIO())
+
+    def test_demo_topics_filter_and_pagination(self) -> None:
+        self.seed()
+        common = Topic.objects.get(name="Информатика")
+        profile = Topic.objects.get(name="Искусственный интеллект")
+        self.assertEqual(Conference.objects.count(), 8)
+        self.assertEqual(common.conferences.count(), 8)
+        response = self.client.get(reverse("conference_list"), {"topic": common.pk})
+        self.assertContains(response, "Страница 1 из 2")
+        self.assertContains(response, '<article class="panel card">', count=6)
+        response = self.client.get(
+            reverse("conference_list"), {"topic": common.pk, "page": 2}
+        )
+        self.assertContains(response, "Страница 2 из 2")
+        self.assertContains(response, '<article class="panel card">', count=2)
+        response = self.client.get(reverse("conference_list"), {"topic": profile.pk})
+        self.assertContains(response, '<article class="panel card">', count=2)
+        self.assertContains(response, "Прикладное машинное обучение")
+        self.assertContains(response, "Анализ данных")
+        self.assertNotContains(response, "Распределённые системы")
+
+    def test_demo_topics_are_repeatable(self) -> None:
+        self.seed()
+        original = list(Conference.topics.through.objects.order_by("pk").values_list())
+        self.seed()
+        self.assertEqual(Conference.objects.count(), 8)
+        self.assertEqual(Topic.objects.count(), 8)
+        self.assertEqual(
+            list(Conference.topics.through.objects.order_by("pk").values_list()),
+            original,
+        )
+
+    def test_legacy_demo_gets_profile_topics(self) -> None:
+        self.seed()
+        common = Topic.objects.get(name="Информатика")
+        for conference in Conference.objects.all():
+            conference.topics.set([common])
+        Topic.objects.exclude(pk=common.pk).delete()
+        self.seed()
+        self.assertTrue(all(c.topics.count() == 2 for c in Conference.objects.all()))
+        self.assertEqual(Topic.objects.count(), 8)
+
+    def test_existing_user_edits_are_preserved(self) -> None:
+        self.seed()
+        common = Topic.objects.get(name="Информатика")
+        edited = Conference.objects.get(title="Распределённые системы")
+        edited.description = "Описание пользователя"
+        edited.save(update_fields=["description"])
+        edited.topics.set([common])
+        custom = Topic.objects.create(name="Своя тематика")
+        retagged = Conference.objects.get(title="Компьютерные сети")
+        retagged.topics.set([custom])
+        empty = Conference.objects.get(title="Современные базы данных")
+        empty.topics.clear()
+        self.seed()
+        edited.refresh_from_db()
+        self.assertEqual(edited.description, "Описание пользователя")
+        self.assertEqual(list(edited.topics.all()), [common])
+        self.assertEqual(list(retagged.topics.all()), [custom])
+        self.assertFalse(empty.topics.exists())
 
 
 class ConferenceTests(TestCase):

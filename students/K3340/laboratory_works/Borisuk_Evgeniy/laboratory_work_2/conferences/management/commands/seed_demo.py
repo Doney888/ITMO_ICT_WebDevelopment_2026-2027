@@ -27,20 +27,37 @@ class Command(BaseCommand):
             "Анализ данных",
             "Человеко-компьютерное взаимодействие",
         ]
+        profiles = [
+            "Распределённые вычисления",
+            "Искусственный интеллект",
+            "Кибербезопасность",
+            "Хранение данных",
+            "Сетевые технологии",
+            "Разработка ПО",
+            "Искусственный интеллект",
+            "Проектирование интерфейсов",
+        ]
         for index, title in enumerate(titles):
+            defaults = {
+                "location": "Санкт-Петербург, университетский кампус",
+                "start_date": date(2026, 11, index + 10),
+                "end_date": date(2026, 11, index + 11),
+                "description": f"Научная конференция «{title}»: исследования, доклады и обсуждение результатов.",
+                "venue_description": "Конференц-зал университета. Доступны проектор и зона обсуждений.",
+                "participation_terms": "Зарегистрируйте тему выступления и аннотацию. Участие бесплатное.",
+            }
             conference, created = Conference.objects.get_or_create(
-                title=title,
-                defaults={
-                    "location": "Санкт-Петербург, университетский кампус",
-                    "start_date": date(2026, 11, index + 10),
-                    "end_date": date(2026, 11, index + 11),
-                    "description": f"Научная конференция «{title}»: исследования, доклады и обсуждение результатов.",
-                    "venue_description": "Конференц-зал университета. Доступны проектор и зона обсуждений.",
-                    "participation_terms": "Зарегистрируйте тему выступления и аннотацию. Участие бесплатное.",
-                },
+                title=title, defaults=defaults
             )
-            if created:
-                conference.topics.add(topic)
+            # Обновляем только неизменённые записи прежнего демонабора.
+            legacy_demo = set(conference.topics.values_list("pk", flat=True)) == {
+                topic.pk
+            } and all(
+                getattr(conference, key) == value for key, value in defaults.items()
+            )
+            if created or legacy_demo:
+                profile, _ = Topic.objects.get_or_create(name=profiles[index])
+                conference.topics.add(topic, profile)
         owners = []
         for index, (first_name, last_name) in enumerate(
             [("Иван", "Петров"), ("Анна", "Смирнова")]
