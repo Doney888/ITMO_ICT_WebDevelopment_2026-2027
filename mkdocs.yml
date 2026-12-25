@@ -14,3 +14,11 @@ nav:
       - Запуск: practices/index.md
       - 3.1 — ORM: practices/orm.md
       - 3.2 — REST API: practices/rest.md
+  - ЛР4:
+      - Обзор: lab4/index.md
+      - Снимки экранов: lab4/screens.md
+      - Операции: lab4/interfaces.md
+      - Предметная область: lab4/details.md
+      - Эскизы: lab4/wireframes.md
+      - Согласование: lab4/approval.md
+      - Практики 4.2 и 4.3: lab4/materials.md

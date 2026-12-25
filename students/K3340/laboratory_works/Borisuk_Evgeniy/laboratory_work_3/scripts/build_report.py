@@ -19,11 +19,13 @@ def main() -> None:
     marker.touch()
     docs = output / "docs"
     shutil.copytree(lab / "docs", docs / "lab3")
+    shutil.copytree(lab.parent / "laboratory_work_4/docs", docs / "lab4")
     shutil.copytree(practice / "docs", docs / "practices")
     (docs / "index.md").write_text(
-        "# Веб-программирование — лабораторная работа №3\n\n"
+        "# Веб-программирование — лабораторные работы №3 и №4\n\n"
         "Борисюк Евгений, группа K3340.\n\n"
         "- [Бильярдный клуб: отчёт и модель](lab3/index.md).\n"
+        "- [ЛР4. Клиент клуба](lab4/index.md).\n"
         "- [REST API](lab3/api.md).\n"
         "- [Практики 3.1–3.2](practices/index.md).\n"
         "\n",
